@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>French Language Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      color: #2c3e50;
+    }
+    .section {
+      margin-bottom: 30px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .question {
+      margin: 15px 0;
+    }
+    .options label {
+      display: block;
+      margin: 5px 0;
+    }
+    .hidden {
+      display: none;
+    }
+    #resultHistory {
+      margin-top: 30px;
+    }
+    .history-entry {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="section">
+      <h1>French Language Quiz</h1>
+      <p>For Class 6 Students - Test your French vocabulary and phrases!</p>
+    </div>
+
+    <!-- Student Information -->
+    <div class="section" id="studentInfo">
+      <h2>Student Information</h2>
+      <input type="text" id="studentName" placeholder="Enter your full name" />
+      <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Section -->
+    <div class="section hidden" id="quizSection">
+      <h2>French Language Quiz</h2>
+      <p>Welcome to the French Language Quiz for Class 6 students! This interactive quiz will test your knowledge of basic French vocabulary, greetings, and common phrases. Complete all 40 questions to see your results and learn from your mistakes.</p>
+      
+      <form id="quizForm">
+        <!-- Questions will be inserted here by JS -->
+      </form>
+      
+      <button type="button" onclick="submitQuiz()">Submit Quiz</button>
+    </div>
+
+    <!-- Quiz Results -->
+    <div class="section hidden" id="resultsSection">
+      <h2>Quiz Results</h2>
+      <p><strong>Student Name:</strong> <span id="resultName"></span></p>
+      <p><strong>Score:</strong> <span id="score"></span>/40</p>
+
+      <h3>Review Your Answers</h3>
+      <div id="reviewAnswers"></div>
+
+      <button onclick="restartQuiz()">Take Quiz Again</button>
+    </div>
+
+    <!-- Quiz Results History -->
+    <div class="section" id="resultHistory">
+      <h2>Quiz Results History</h2>
+      <div id="historyList">
+        <!-- History entries will appear here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 40 French Quiz Questions for Class 6
+    const questions = [
+      { q: "Comment dit-on 'Hello' en français ?", a: ["Bonjour", "Merci", "Au revoir", "S'il vous plaît"], correct: 0 },
+      { q: "Quel mot signifie 'Thank you' ?", a: ["Merci", "Bonjour", "Oui", "Non"], correct: 0 },
+      { q: "Comment dit-on 'Goodbye' ?", a: ["Au revoir", "Bonjour", "Merci", "Excusez-moi"], correct: 0 },
+      { q: "Quel est le mot français pour 'Cat' ?", a: ["Chat", "Chien", "Oiseau", "Poisson"], correct: 0 },
+      { q: "Quel est le mot français pour 'Dog' ?", a: ["Chien", "Chat", "Lapin", "Cheval"], correct: 0 },
+      { q: "Comment dit-on 'Please' ?", a: ["S'il vous plaît", "Merci", "Pardon", "Excusez-moi"], correct: 0 },
+      { q: "Comment dit-on 'Yes' ?", a: ["Oui", "Non", "Peut-être", "Jamais"], correct: 0 },
+      { q: "Comment dit-on 'No' ?", a: ["Non", "Oui", "S'il vous plaît", "Merci"], correct: 0 },
+      { q: "Quel est le mot pour 'Book' ?", a: ["Livre", "Stylo", "Cahier", "Tableau"], correct: 0 },
+      { q: "Quel est le mot pour 'Water' ?", a: ["Eau", "Lait", "Jus", "Thé"], correct: 0 },
+      { q: "Comment dit-on 'School' ?", a: ["École", "Maison", "Bureau", "Hôpital"], correct: 0 },
+      { q: "Quel est le mot pour 'Mother' ?", a: ["Mère", "Père", "Sœur", "Frère"], correct: 0 },
+      { q: "Quel est le mot pour 'Father' ?", a: ["Père", "Mère", "Oncle", "Grand-père"], correct: 0 },
+      { q: "Quel est le mot pour 'Red' ?", a: ["Rouge", "Bleu", "Vert", "Jaune"], correct: 0 },
+      { q: "Quel est le mot pour 'Blue' ?", a: ["Bleu", "Rouge", "Vert", "Noir"], correct: 0 },
+      { q: "Quel est le mot pour 'Apple' ?", a: ["Pomme", "Banane", "Orange", "Raisin"], correct: 0 },
+      { q: "Quel est le mot pour 'Banana' ?", a: ["Banane", "Pomme", "Fraise", "Citron"], correct: 0 },
+      { q: "Comment dit-on 'I am' ?", a: ["Je suis", "Tu es", "Il est", "Nous sommes"], correct: 0 },
+      { q: "Comment dit-on 'You are' (formal) ?", a: ["Vous êtes", "Tu es", "Je suis", "Ils sont"], correct: 0 },
+      { q: "Quel est le mot pour 'House' ?", a: ["Maison", "École", "Bureau", "Magasin"], correct: 0 },
+      { q: "Comment dit-on 'Good morning' ?", a: ["Bonjour", "Bonsoir", "Bonne nuit", "Salut"], correct: 0 },
+      { q: "Comment dit-on 'Good night' ?", a: ["Bonne nuit", "Bonsoir", "Bonjour", "Salut"], correct: 0 },
+      { q: "Quel est le mot pour 'Friend' (male) ?", a: ["Ami", "Amie", "Frère", "Cousin"], correct: 0 },
+      { q: "Quel est le mot pour 'Friend' (female) ?", a: ["Amie", "Ami", "Sœur", "Cousine"], correct: 0 },
+      { q: "Quel est le mot pour 'Teacher' (male) ?", a: ["Professeur", "Étudiant", "Directeur", "Médecin"], correct: 0 },
+      { q: "Comment dit-on 'I don't understand' ?", a: ["Je ne comprends pas", "Je comprends", "Parlez lentement", "Répétez"], correct: 0 },
+      { q: "Comment dit-on 'How are you?' (informal) ?", a: ["Ça va ?", "Comment allez-vous ?", "Quel âge as-tu ?", "Comment t'appelles-tu ?"], correct: 0 },
+      { q: "Comment dit-on 'My name is...' ?", a: ["Je m'appelle...", "Comment tu t'appelles ?", "Je suis...", "Tu es..."], correct: 0 },
+      { q: "Quel est le mot pour 'Milk' ?", a: ["Lait", "Eau", "Jus", "Café"], correct: 0 },
+      { q: "Quel est le mot pour 'Bread' ?", a: ["Pain", "Fromage", "Beurre", "Œuf"], correct: 0 },
+      { q: "Quel est le mot pour 'Cheese' ?", a: ["Fromage", "Pain", "Lait", "Beurre"], correct: 0 },
+      { q: "Quel est le mot pour 'Sun' ?", a: ["Soleil", "Lune", "Étoile", "Ciel"], correct: 0 },
+      { q: "Quel est le mot pour 'Moon' ?", a: ["Lune", "Soleil", "Étoile", "Nuage"], correct: 0 },
+      { q: "Quel est le mot pour 'Tree' ?", a: ["Arbre", "Fleur", "Herbe", "Feuille"], correct: 0 },
+      { q: "Quel est le mot pour 'Flower' ?", a: ["Fleur", "Arbre", "Plante", "Jardin"], correct: 0 },
+      { q: "Comment dit-on 'Excuse me' ?", a: ["Excusez-moi", "Pardon", "Désolé", "Merci"], correct: 0 },
+      { q: "Comment dit-on 'Sorry' ?", a: ["Désolé", "Excusez-moi", "Pardon", "Je ne sais pas"], correct: 0 },
+      { q: "Quel est le mot pour 'Hand' ?", a: ["Main", "Pied", "Bras", "Jambe"], correct: 0 },
+      { q: "Quel est le mot pour 'Foot' ?", a: ["Pied", "Main", "Doigt", "Jambe"], correct: 0 },
+      { q: "Quel est le mot pour 'Head' ?", a: ["Tête", "Nez", "Yeux", "Bouche"], correct: 0 }
+    ];
+
+    let quizHistory = JSON.parse(localStorage.getItem('quizHistory')) || [];
+
+    function startQuiz() {
+      const name = document.getElementById('studentName').value.trim();
+      if (!name) {
+        alert("Please enter your name.");
+        return;
+      }
+      document.getElementById('studentInfo').classList.add('hidden');
+      document.getElementById('quizSection').classList.remove('hidden');
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const form = document.getElementById('quizForm');
+      form.innerHTML = '';
+      questions.forEach((q, i) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `
+          <p><strong>Q${i + 1}. ${q.q}</strong></p>
+          <div class="options">
+            ${q.a.map((opt, idx) => 
+              `<label><input type="radio" name="q${i}" value="${idx}"> ${opt}</label>`
+            ).join('')}
+          </div>
+        `;
+        form.appendChild(qDiv);
+      });
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      const name = document.getElementById('studentName').value.trim();
+      const answers = [];
+
+      questions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const userAnswer = selected ? parseInt(selected.value) : -1;
+        const isCorrect = userAnswer === q.correct;
+        if (isCorrect) score++;
+        answers.push({
+          question: q.q,
+          selected: userAnswer === -1 ? "Not answered" : q.a[userAnswer],
+          correct: q.a[q.correct],
+          isCorrect
+        });
+      });
+
+      // Display results
+      document.getElementById('resultName').textContent = name;
+      document.getElementById('score').textContent = score;
+
+      let reviewHTML = '<ul>';
+      answers.forEach((ans, i) => {
+        const status = ans.isCorrect ? "✅" : "❌";
+        reviewHTML += `
+          <li>
+            <strong>Q${i + 1}.</strong> ${ans.question}<br>
+            Your answer: ${ans.selected} ${status}<br>
+            Correct: ${ans.correct}
+          </li><br>
+        `;
+      });
+      reviewHTML += '</ul>';
+      document.getElementById('reviewAnswers').innerHTML = reviewHTML;
+
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      // Save to history
+      const record = {
+        name,
+        score,
+        total: questions.length,
+        date: new Date().toLocaleString()
+      };
+      quizHistory.push(record);
+      localStorage.setItem('quizHistory', JSON.stringify(quizHistory));
+      updateHistory();
+    }
+
+    function updateHistory() {
+      const historyList = document.getElementById('historyList');
+      historyList.innerHTML = quizHistory.map(rec => 
+        `<div class="history-entry">
+          <strong>${rec.name}</strong> - ${rec.score}/${rec.total} on ${rec.date}
+        </div>`
+      ).join('');
+    }
+
+    function restartQuiz() {
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('studentInfo').classList.remove('hidden');
+      document.getElementById('studentName').value = '';
+    }
+
+    // Initialize history on load
+    updateHistory();
+  </script>
+</body>
+</html>
