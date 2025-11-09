@@ -19,7 +19,7 @@
       border-radius: 10px;
       box-shadow: 0 0 10px rgba(0,0,0,0.1);
     }
-    h1, h2 {
+    h1, h2, h3 {
       color: #2c3e50;
     }
     .section {
@@ -39,6 +39,7 @@
       padding: 12px 24px;
       border-radius: 5px;
       cursor: pointer;
+      margin: 5px;
     }
     button:hover {
       background-color: #2980b9;
@@ -69,6 +70,11 @@
       <p>For Class 6 Students - Test your French vocabulary and phrases!</p>
     </div>
 
+    <div class="section">
+      <h2>French Language Quiz</h2>
+      <p>Welcome to the French Language Quiz for Class 6 students! This interactive quiz will test your knowledge of basic French vocabulary, greetings, and common phrases. Complete all 40 questions to see your results and learn from your mistakes.</p>
+    </div>
+
     <!-- Student Information -->
     <div class="section" id="studentInfo">
       <h2>Student Information</h2>
@@ -78,14 +84,10 @@
 
     <!-- Quiz Section -->
     <div class="section hidden" id="quizSection">
-      <h2>French Language Quiz</h2>
-      <p>Welcome to the French Language Quiz for Class 6 students! This interactive quiz will test your knowledge of basic French vocabulary, greetings, and common phrases. Complete all 40 questions to see your results and learn from your mistakes.</p>
-      
-      <form id="quizForm">
-        <!-- Questions will be inserted here by JS -->
-      </form>
-      
+      <h2>Quiz Questions</h2>
+      <form id="quizForm"></form>
       <button type="button" onclick="submitQuiz()">Submit Quiz</button>
+      <button type="button" onclick="goBack()">Go Back</button>
     </div>
 
     <!-- Quiz Results -->
@@ -103,9 +105,8 @@
     <!-- Quiz Results History -->
     <div class="section" id="resultHistory">
       <h2>Quiz Results History</h2>
-      <div id="historyList">
-        <!-- History entries will appear here -->
-      </div>
+      <div id="historyList"></div>
+      <button onclick="exportHistoryToCSV()">Export All Results to CSV</button>
     </div>
   </div>
 
@@ -203,10 +204,9 @@
         });
       });
 
-      // Display results
       document.getElementById('resultName').textContent = name;
       document.getElementById('score').textContent = score;
-
+      
       let reviewHTML = '<ul>';
       answers.forEach((ans, i) => {
         const status = ans.isCorrect ? "✅" : "❌";
@@ -224,7 +224,6 @@
       document.getElementById('quizSection').classList.add('hidden');
       document.getElementById('resultsSection').classList.remove('hidden');
 
-      // Save to history
       const record = {
         name,
         score,
@@ -238,6 +237,10 @@
 
     function updateHistory() {
       const historyList = document.getElementById('historyList');
+      if (quizHistory.length === 0) {
+        historyList.innerHTML = "<p>No results yet.</p>";
+        return;
+      }
       historyList.innerHTML = quizHistory.map(rec => 
         `<div class="history-entry">
           <strong>${rec.name}</strong> - ${rec.score}/${rec.total} on ${rec.date}
@@ -251,7 +254,38 @@
       document.getElementById('studentName').value = '';
     }
 
-    // Initialize history on load
+    function goBack() {
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('studentInfo').classList.remove('hidden');
+    }
+
+    // === EXPORT TO CSV ===
+    function exportHistoryToCSV() {
+      const history = JSON.parse(localStorage.getItem('quizHistory')) || [];
+      if (history.length === 0) {
+        alert("No quiz results to export!");
+        return;
+      }
+
+      let csv = "Student Name,Score,Total Questions,Date\n";
+      history.forEach(rec => {
+        // Escape quotes and commas in name
+        const safeName = `"${rec.name.replace(/"/g, '""')}"`;
+        csv += `${safeName},${rec.score},${rec.total},"${rec.date}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'french_quiz_results.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Load history on page load
     updateHistory();
   </script>
 </body>
